@@ -23,7 +23,7 @@ Key variables:
 - `PORT` (API port, currently `3025` in `.env`)
 - `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`
 - `JWT_SECRET`, `JWT_EXPIRES_IN`
-- `AUTH_ADMIN_EMAIL`, `AUTH_ADMIN_PASSWORD`
+- `AUTH_ADMIN_EMAIL`, `AUTH_ADMIN_PASSWORD` (legacy fallback login)
 
 ### 3) Install dependencies
 ```bash
@@ -38,10 +38,10 @@ npm run start:dev
 ### 5) Access API docs
 - Swagger UI: `http://localhost:3025/api/docs`
 
-### 6) Default local admin login
-Use `POST /auth/login` with credentials from `.env`:
-- Email: `admin@example.com`
-- Password: `ChangeMe123!`
+### 6) Login
+Use `POST /auth/login` with either:
+- Legacy env admin fallback (`AUTH_ADMIN_EMAIL` / `AUTH_ADMIN_PASSWORD`)
+- A user previously created via `/auth/signup`
 
 Example:
 ```bash
@@ -50,7 +50,18 @@ curl -X POST http://localhost:3025/auth/login \
   -d "{\"email\":\"admin@example.com\",\"password\":\"ChangeMe123!\"}"
 ```
 
-### 7) Run tests
+### 7) Create users (signup, requires JWT)
+Use `POST /auth/signup` to create persistent auth users.
+This endpoint is protected and requires a bearer token from `/auth/login`.
+
+```bash
+curl -X POST http://localhost:3025/auth/signup \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <ACCESS_TOKEN>" \
+  -d "{\"email\":\"agent@example.com\",\"password\":\"StrongPass123!\"}"
+```
+
+### 8) Run tests
 ```bash
 npm run test
 npm run test:e2e
